@@ -46,10 +46,13 @@
   .timer .l{font-size:12px;color:var(--dim);line-height:1.4}
   .timer .t{margin-top:8px;font-size:48px;line-height:1;color:var(--y);font-variant-numeric:tabular-nums;white-space:nowrap}
   .timer .t small{font-size:24px;margin:0 .35em 0 .1em}
-  .btns{position:relative;display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:44px}
-  .watch{display:inline-block;font-family:var(--h);font-weight:700;font-size:12px;color:#000;background:var(--y);padding:14px 30px;border:2px solid var(--y)}
+  /* 버튼 2줄: 로고와 같은 너비의 3칸에 맞춰 위아래 칸을 정렬 */
+  .btns{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:min(620px,100%);margin:44px auto 0}
+  .btns+.btns{margin-top:12px}
+  .watch{display:inline-block;font-family:var(--h);font-weight:700;font-size:12px;color:#000;background:var(--y);padding:14px 4px;border:2px solid var(--y);white-space:nowrap}
   .watch:hover{background:#fff;border-color:#fff}
   .watch,.total .btn{clip-path:polygon(0 4px,4px 4px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px))}
+  .watch.big{font-size:24px;line-height:1.2;padding:20px 4px}
   .watch.sub{background:transparent;color:var(--ink);border-color:var(--ink)}
   .watch.sub:hover{background:var(--ink);color:#000}
 
@@ -127,6 +130,7 @@
     .hud{font-size:18px}
     .timer .t{font-size:36px}
     .timer .t small{font-size:18px}
+    .btns.apply{grid-template-columns:1fr}
     .hero{padding-bottom:80px}
     .block{grid-template-columns:1fr;gap:24px;padding:64px 0}
     .credits{padding-top:64px}
@@ -138,6 +142,11 @@
     .total{padding:44px 0 40px}
     .years{grid-template-columns:repeat(3,1fr);gap:10px}
     .years a{height:72px;font-size:14px;white-space:nowrap}
+  }
+  /* 좁은 화면에서는 3칸에 글자가 안 들어가므로 방송 보기를 한 줄로 */
+  @media (max-width:420px){
+    .btns:not(.apply){grid-template-columns:1fr 1fr}
+    .btns:not(.apply) .watch:first-child{grid-column:1/-1}
   }
 </style>
 </head>
@@ -162,8 +171,13 @@
       <div class="l" id="timerLabel">행사 시작까지 남은 시간</div>
       <div class="t" id="timerValue">&nbsp;</div>
     </div>
+    <div class="btns apply">
+      <a class="watch big" data-href="runnerUrl" target="_blank" rel="noopener">러너 신청</a>
+      <a class="watch big" data-href="commentatorUrl" target="_blank" rel="noopener">해설자 신청</a>
+      <a class="watch big" data-href="staffUrl" target="_blank" rel="noopener">스태프 신청</a>
+    </div>
     <div class="btns">
-      <a class="watch" data-href="liveUrl" target="_blank" rel="noopener">방송 보기</a>
+      <a class="watch sub" data-href="liveUrl" target="_blank" rel="noopener">방송 보기</a>
       <a class="watch sub" data-href="discordUrl" target="_blank" rel="noopener">Discord 서버</a>
       <a class="watch sub" data-href="youtubeUrl" target="_blank" rel="noopener">Youtube 채널</a>
     </div>
@@ -281,6 +295,9 @@ const CONFIG = {
   xUrl:       'https://twitter.com/SuperSpeedrun',
   discordUrl: 'https://discord.com/invite/CBzbavdev3',
   badaUrl:    'https://badagames.net/',
+  runnerUrl:  'https://ong.run/SSM2027',
+  commentatorUrl: 'https://forms.gle/4rzpVjPabkUhGoxj6',
+  staffUrl:   'https://forms.gle/yWgm5tJXvMsVcpuL6',
   // 행사 시작 (한국시간). 시작 후에는 스피드런 타이머처럼 경과 시간을 표시하고, 종료 시각이 지나면 숨김
   eventStart: '2027-01-21T10:30:00+09:00',
   eventEnd:   '2027-01-25T00:00:00+09:00',
