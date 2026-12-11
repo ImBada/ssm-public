@@ -8,6 +8,7 @@ SSM 2027 때 바꾼 목록을 기준으로 정리했다. 항목이 늘어나면 
 | # | 채널 | 항목 | 크기 | SSM 2027 파일 | 올리는 곳 |
 |---|---|---|---|---|---|
 | 1 | Wix (superspeedrun.com) | 메인 페이지 본문 | 데스크톱 920px 고정 너비 | `ssm2027/ssm-main-wix.html` | 편집기 → 홈의 HTML 임베드 → 코드 |
+| 1-1 | Wix | 일정표 페이지 본문 | 데스크톱 920px 고정 너비 | `ssm2027/ssm-schedule-wix.html` | 편집기 → 일정표 페이지의 HTML 임베드 → 코드 |
 | 2 | Wix | 메인 페이지 Velo 코드 | - | `ssm2027/velo-page-code.js` | 편집기 → 개발 모드 → 홈 페이지 코드 |
 | 3 | Wix | OG 이미지 (링크 공유 미리보기) | 1200×630 | `ssm2027/og/ssm2027-og.png` | 편집기 → 페이지 메뉴 → 홈 ⋯ → SEO 기본사항 → 소셜 공유 |
 | 4 | YouTube | 채널 배너 | 2560×1440 (안전 영역은 가운데 1546×423) | `ssm2027/youtube/ssm2027-youtube-banner.png` | YouTube 스튜디오 → 맞춤설정 → 브랜딩 → 배너 이미지 |

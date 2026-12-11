@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>일정표 | SUPER SPEEDRUN</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css">
+<style>
+  :root{
+    --bg:#000; --ink:#f2f2ee; --sub:#d2d2cc; --dim:#8b8b86; --line:#2a2a2a;
+    --y:#ffef00; --r:#eb3728; --b:#0087c9;
+    --girder:#b8384a;
+    --h:'Galmuri11',monospace;
+    --t:'Galmuri14','Galmuri11',monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  /* Wix 임베드 안에서는 스크롤바를 만들지 않음. 내용이 임베드보다 길면 아래 fit()이 축소해서 맞춤 */
+  html,body{overflow:hidden}
+  body{background:var(--bg);color:var(--ink);font-family:var(--t);font-size:15px;line-height:1.85;overflow-x:hidden}
+  a{color:inherit;text-decoration:none}
+  img{display:block;max-width:100%}
+  /* 데스크톱은 너비 고정: 브라우저 폭이 달라져도 높이가 같아서 Wix 임베드 안에 스크롤이 안 생김 */
+  .wrap{width:920px;margin:0 auto;transform-origin:50% 0}
+  @media (max-width:960px){.wrap{width:90%}}
+
+  /* 머리: 메인 히어로를 줄인 것 */
+  .hero{position:relative;text-align:center;padding:64px 0 80px}
+  .hero .logo-wrap{position:relative;width:min(460px,88%);margin:0 auto}
+  /* 엠블럼 꼭지(이미지 너비의 63.7% 지점)를 가운데 축에 맞춤 */
+  .hero .emblem{position:absolute;left:50%;top:50%;width:116%;max-width:none;transform:translate(-63.7%,-50%);pointer-events:none}
+  .hero .logo{position:relative;width:100%}
+  .date{position:relative;margin-top:40px;font-family:var(--h);font-weight:700;font-size:48px;line-height:1;
+    text-shadow:3px 0 0 var(--r),6px 0 0 var(--b)}
+  .date span{display:inline-block;margin:0 .22em}
+  .timer{position:relative;margin-top:36px;font-family:var(--h);font-weight:700}
+  .timer .l{font-size:12px;color:var(--dim);line-height:1.4}
+  .timer .t{margin-top:8px;font-size:36px;line-height:1;color:var(--y);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .timer .t small{font-size:18px;margin:0 .35em 0 .1em}
+
+  /* 점선 발판 */
+  .girder{position:relative;height:16px;
+    background:
+      repeating-linear-gradient(90deg,var(--girder) 0 9px,transparent 9px 15px) 0 0/100% 5px no-repeat,
+      repeating-linear-gradient(90deg,var(--girder) 0 9px,transparent 9px 15px) 7px 11px/100% 5px no-repeat}
+  .girder.l{transform:rotate(-.35deg);margin-right:7%}
+  .girder.r{transform:rotate(.35deg);margin-left:7%}
+
+  /* 날짜별 묶음 */
+  .day{padding:72px 0 64px}
+  .day h2{font-family:var(--h);font-weight:700;font-size:24px;line-height:1.4;margin-bottom:24px;font-variant-numeric:tabular-nums}
+  /* 포스터의 ✚ 표시 */
+  .day h2::before{content:"";display:inline-block;width:15px;height:15px;margin-right:12px;vertical-align:-1px;
+    background:linear-gradient(var(--ink),var(--ink)) center/5px 100% no-repeat,linear-gradient(var(--ink),var(--ink)) center/100% 5px no-repeat}
+
+  /* 일정 줄 */
+  .row{position:relative;display:grid;grid-template-columns:64px 1fr 230px 130px 64px;gap:20px;align-items:start;
+    padding:16px 0;border-top:1px dashed var(--line);font-family:var(--h);font-size:12px;line-height:1.6}
+  .row>div{min-width:0;overflow-wrap:anywhere}
+  .row.head{padding:0 0 10px;border-top:0;color:var(--dim)}
+  .row.head .est{color:var(--dim)}
+  .row .time{font-weight:700;font-size:18px;line-height:1.3;font-variant-numeric:tabular-nums}
+  .row .game{font-weight:700;font-size:18px;line-height:1.3;word-break:keep-all}
+  .row .en{margin-top:4px;color:var(--dim);font-size:12px;line-height:1.5}
+  .row .cat{color:var(--sub)}
+  .row .con{color:var(--dim)}
+  .row .run{font-weight:700;color:var(--ink);word-break:break-all}
+  .row .est{text-align:right;color:var(--sub);font-variant-numeric:tabular-nums}
+  /* 오프닝, 엔딩 */
+  .row.block .game{grid-column:2/-1}
+  /* 지금 진행 중인 런 */
+  .row.now .time,.row.now .game{color:var(--y)}
+  .row.now::before{content:"";position:absolute;left:-20px;top:16px;width:5px;height:23px;background:var(--y)}
+  .row .time{position:relative}
+  /* 줄 높이가 바뀌지 않게 시간 아래 빈 칸에 띄움 */
+  .row .live{display:none;position:absolute;left:0;top:100%;margin-top:6px;font-size:12px;line-height:1.5;color:var(--y);white-space:nowrap}
+  .row.now .live{display:block}
+  .row.done{opacity:.4}
+
+  @media (max-width:820px){
+    .hero{padding:48px 0 56px}
+    .date{font-size:36px}
+    .day{padding:56px 0 48px}
+    .row{grid-template-columns:52px 1fr auto;gap:4px 14px}
+    .row.head{display:none}
+    .row .time,.row .game{font-size:15px}
+    .row>div:nth-child(2),.row .cat{grid-column:2/-1}
+    .row .run{grid-column:2}
+    .row .cat .con::before{content:" · "}
+    .row.now::before{left:-10px;height:19px}
+  }
+  @media (max-width:420px){.date{font-size:24px}}
+  @media (min-width:821px){
+    .row .cat .con{display:block}
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <section class="hero">
+    <div class="logo-wrap">
+      <img class="emblem" src="https://cdn.jsdelivr.net/gh/ImBada/ssm-public@f13dfb2ce280b39b004221fc16565ca43077be24/ssm2027/assets/emblem.svg" alt="">
+      <img class="logo" src="https://cdn.jsdelivr.net/gh/ImBada/ssm-public@f13dfb2ce280b39b004221fc16565ca43077be24/ssm2027/assets/logo.svg" alt="SUPER SPEEDRUN MARATHON 2027">
+    </div>
+    <div class="date">2027. 01. 21<span>-</span>24</div>
+    <div class="timer" id="timer">
+      <div class="l" id="timerLabel">행사 시작까지 남은 시간</div>
+      <div class="t" id="timerValue">&nbsp;</div>
+    </div>
+  </section>
+
+  <div id="days"></div>
+  <div class="girder r"></div>
+  <div style="height:72px"></div>
+</div>
+
+
+<script>
+/* ===== 설정 ===== */
+const CONFIG = {
+  // Oengus 일정표 API. 페이지를 열 때마다 여기서 최신 일정을 불러온다
+  scheduleApi: 'https://oengus.io/api/v2/marathons/SSM2027/schedules/for-slug/schedule',
+  // 행사 시작 (한국시간). 시작 후에는 스피드런 타이머처럼 경과 시간을 표시하고, 종료 시각이 지나면 숨김
+  eventStart: '2027-01-21T10:30:00+09:00',
+  eventEnd:   '2027-01-25T00:00:00+09:00',
+};
+/* build.py가 빌드할 때 Oengus 일정을 여기에 넣는다. API를 못 불러올 때 이 일정을 보여준다 */
+const SNAPSHOT = [{"date":"2027-01-21T01:30:00Z","estimate":"PT0S","setupTime":"PT15M","setupBlock":true,"setupBlockText":"오프닝","game":"","category":"","console":"","runners":[]},{"date":"2027-01-21T01:45:00Z","estimate":"PT25M","setupTime":"PT4M","setupBlock":false,"setupBlockText":"","game":"퍼즐 보블 [Puzzle Bobble]","category":"1 Player","console":"Switch 2","runners":["악시니아"]},{"date":"2027-01-21T02:14:00Z","estimate":"PT1H","setupTime":"PT4M","setupBlock":false,"setupBlockText":"","game":"언차티드: 엘도라도의 보물 [Uncharted: Drake's Fortune]","category":"Any% No Launches","console":"PlayStation 5","runners":["무스타디오"]},{"date":"2027-01-21T03:18:00Z","estimate":"PT2H35M","setupTime":"PT4M","setupBlock":false,"setupBlockText":"","game":"소닉 언리쉬드 [Sonic Unleashed]","category":"ANY%","console":"Xbox Series X","runners":["sonic5795"]},{"date":"2027-01-21T05:57:00Z","estimate":"PT28M","setupTime":"PT2M","setupBlock":false,"setupBlockText":"","game":"데드 커넥션 [Dead Connection]","category":"1CC Speedrun","console":"Arcade","runners":["Janet"]},{"date":"2027-01-21T06:27:00Z","estimate":"PT32M","setupTime":"PT2M","setupBlock":false,"setupBlockText":"","game":"U.S. 챔피언십 비치발리볼 [U.S. Championship V'Ball]","category":"Any% - 2 Loops","console":"Arcade","runners":["Janet"]},{"date":"2027-01-21T07:01:00Z","estimate":"PT28M","setupTime":"PT8M","setupBlock":false,"setupBlockText":"","game":"보난자 브라더스 [Bonanza Bros.]","category":"1CC Speedrun","console":"Arcade","runners":["Janet"]},{"date":"2027-01-21T07:37:00Z","estimate":"PT1H5M","setupTime":"PT4M","setupBlock":false,"setupBlockText":"","game":"바이오하자드 2 [Resident Evil 2]","category":"Leon A Normal","console":"PC","runners":["세븐에이"]},{"date":"2027-01-21T08:46:00Z","estimate":"PT1H30M","setupTime":"PT4M","setupBlock":false,"setupBlockText":"","game":"바이오하자드 코드: 베로니카 완전판 [Resident Evil Code: Veronica X]","category":"Any%, HD Version, DS Glitched","console":"PlayStation 3","runners":["천제누구"]},{"date":"2027-01-21T10:20:00Z","estimate":"PT1H40M","setupTime":"PT4M","setupBlock":false,"setupBlockText":"","game":"바이오하자드 레퀴엠 [Resident Evil Requiem]","category":"No NG+ / Insanity / No Intro / NMG","console":"PC","runners":["턴도르"]},{"date":"2027-01-21T12:04:00Z","estimate":"PT2H15M","setupTime":"PT4M","setupBlock":false,"setupBlockText":"","game":"프래그마타 [Pragmata]","category":"Any% / NG / Lunatic","console":"PC","runners":["violettree."]},{"date":"2027-01-21T14:23:00Z","estimate":"PT2H15M","setupTime":"PT4M","setupBlock":false,"setupBlockText":"","game":"둠: 더 다크 에이지스 | 레벨레이션 [DOOM: The Dark Ages | Revelations]","category":"100% Restricted Nightmare 100% Game Speed","console":"PC","runners":["이카리"]},{"date":"2027-01-21T16:42:00Z","estimate":"PT1H5M","setupTime":"PT2M","setupBlock":false,"setupBlockText":"","game":"그래비티 서킷 [Gravity Circuit]","category":"Full game / Any% / Easy / Circuit Mode / Unrestricted","console":"PC","runners":["토미엑스"]},{"date":"2027-01-21T17:49:00Z","estimate":"PT40M","setupTime":"PT4M","setupBlock":false,"setupBlockText":"","game":"네온 인페르노 [Neon Inferno]","category":"Full game / New Game / Medium","console":"PC","runners":["토미엑스"]},{"date":"2027-01-21T18:33:00Z","estimate":"PT1H","setupTime":"PT4M","setupBlock":false,"setupBlockText":"","game":"엔더 릴리즈: 콰이터스 오브 더 나이츠 [ENDER LILIES: Quietus of the Knights]","category":"Any% - Ending B","console":"PC","runners":["ExclamationMarkYT"]},{"date":"2027-01-21T19:37:00Z","estimate":"PT3H20M","setupTime":"PT4M","setupBlock":false,"setupBlockText":"","game":"디트로이트: 비컴 휴먼 [Detroit: Become Human]","category":"Any%","console":"PC","runners":["메론링"]},{"date":"2027-01-21T23:01:00Z","estimate":"PT1H20M","setupTime":"PT4M","setupBlock":false,"setupBlockText":"","game":"테네브리스 솜니아 [Tenebris Somnia]","category":"Any%","console":"PC","runners":["이카리"]},{"date":"2027-01-22T00:25:00Z","estimate":"PT3H40M","setupTime":"PT8M","setupBlock":false,"setupBlockText":"","game":"테라리아 [Terraria]","category":"MoonLord / Legendary, Random Seed, NMA, For the Worthy","console":"PC","runners":["dacktem"]},{"date":"2027-01-22T04:13:00Z","estimate":"PT2H15M","setupTime":"PT4M","setupBlock":false,"setupBlockText":"","game":"터치! 커비 슈퍼 레인보우 [Kirby and the Rainbow Curse]","category":"All Treasures","console":"Wii U","runners":["카넬론"]},{"date":"2027-01-22T06:32:00Z","estimate":"PT55M","setupTime":"PT4M","setupBlock":false,"setupBlockText":"","game":"프린세스 메이커 2 리제네레이션 [Princess Maker 2 Regeneration]","category":"마왕 엔딩","console":"PC","runners":["sukimos"]},{"date":"2027-01-22T07:31:00Z","estimate":"PT40M","setupTime":"PT4M","setupBlock":false,"setupBlockText":"","game":"하데스 II [Hades II]","category":"All Regions","console":"PC","runners":["김캄파"]},{"date":"2027-01-22T08:15:00Z","estimate":"PT2H10M","setupTime":"PT4M","setupBlock":false,"setupBlockText":"","game":"카두케우스 뉴 블러드 [Trauma Center: New Blood]","category":"Any% Hard","console":"Wii","runners":["무스타디오"]},{"date":"2027-01-22T10:29:00Z","estimate":"PT3H40M","setupTime":"PT4M","setupBlock":false,"setupBlockText":"","game":"디아블로 II: 레저렉션 [Diablo II: Resurrected]","category":"Any%baal P8 Sorceress Hell Speedrun","console":"PC","runners":["NoviceCho"]},{"date":"2027-01-22T14:13:00Z","estimate":"PT2H30M","setupTime":"PT4M","setupBlock":false,"setupBlockText":"","game":"DmC: 데빌 메이 크라이 [DmC: Devil May Cry]","category":"NG+, No Item, Dante Must Die, Any%","console":"PC","runners":["식팡"]},{"date":"2027-01-22T16:47:00Z","estimate":"PT2H20M","setupTime":"PT4M","setupBlock":false,"setupBlockText":"","game":"디 이블 위딘 2 [The Evil Within 2]","category":"New Game+ / Glitchless / Full Game / 惡夢 -AKUMU-","console":"PC","runners":["로터블리츠"]},{"date":"2027-01-22T19:11:00Z","estimate":"PT1H25M","setupTime":"PT4M","setupBlock":false,"setupBlockText":"","game":"창세기전 외전: 서풍의 광시곡 리마스터 [The Rhapsody of Zephyr Remastered]","category":"True end, No exp / money / damage boost","console":"PC","runners":["엑셀리톨"]},{"date":"2027-01-22T20:40:00Z","estimate":"PT55M","setupTime":"PT4M","setupBlock":false,"setupBlockText":"","game":"세키로: 섀도우 다이 트와이스 [SEKIRO: SHADOWS DIE TWICE]","category":"Shura Console Glitchless","console":"PlayStation 5 Pro","runners":["beat2dxcm"]},{"date":"2027-01-22T21:39:00Z","estimate":"PT2H","setupTime":"PT4M","setupBlock":false,"setupBlockText":"","game":"더 타이핑 오브 더 데드: 오버킬 [The Typing of the Dead: Overkill]","category":"Full Game Bitch","console":"PC","runners":["이카리"]},{"date":"2027-01-22T23:43:00Z","estimate":"PT1H55M","setupTime":"PT4M","setupBlock":false,"setupBlockText":"","game":"바이오쇼크 인피니트 [BioShock Infinite]","category":"Any% HRH Mod","console":"PC","runners":["무스타디오"]},{"date":"2027-01-23T01:42:00Z","estimate":"PT30M","setupTime":"PT4M","setupBlock":false,"setupBlockText":"","game":"발더스 게이트 3 [Baldur's Gate 3]","category":"Any% All Acts","console":"PC","runners":["무스타디오"]},{"date":"2027-01-23T02:16:00Z","estimate":"PT16M","setupTime":"PT2M","setupBlock":false,"setupBlockText":"","game":"길티기어 이그젝스 샤프 리로디드 [Guilty Gear X2 #Reload]","category":"Arcade Normal%","console":"PC","runners":["DBcade"]},{"date":"2027-01-23T02:34:00Z","estimate":"PT30M","setupTime":"PT4M","setupBlock":false,"setupBlockText":"","game":"미소녀 전사 세일러 문 SuperS 진(眞) 주역 쟁탈전 [美少女戦士セーラームーンSuperS 真主役争奪戦]","category":"Story Normal%","console":"PlayStation","runners":["DBcade"]},{"date":"2027-01-23T03:08:00Z","estimate":"PT41M","setupTime":"PT4M","setupBlock":false,"setupBlockText":"","game":"소닉 피코 파크 [SONIC PICO PARK]","category":"Solo","console":"PC","runners":["sonic5795"]},{"date":"2027-01-23T03:53:00Z","estimate":"PT40M","setupTime":"PT4M","setupBlock":false,"setupBlockText":"","game":"록맨 11: 운명의 톱니바퀴!! [Mega Man 11]","category":"Any% No OoB (Normal)","console":"PC","runners":["이일욱"]},{"date":"2027-01-23T04:37:00Z","estimate":"PT1H30M","setupTime":"PT4M","setupBlock":false,"setupBlockText":"","game":"커맨드 앤 컨커: 제너럴스 [Command & Conquer: Generals]","category":"GLA Story Complete Normal%","console":"PC","runners":["DBcade"]},{"date":"2027-01-23T06:11:00Z","estimate":"PT45M","setupTime":"PT4M","setupBlock":false,"setupBlockText":"","game":"로켓 나이트 어드벤처스: 리스파크드 [Rocket Knight Adventures: Re-Sparked]","category":"Rocket Knight Adventures 2 - True Ending","console":"PC","runners":["룬별"]},{"date":"2027-01-23T07:00:00Z","estimate":"PT1H35M","setupTime":"PT15M","setupBlock":false,"setupBlockText":"","game":"마리오 카트 월드 [Mario Kart World]","category":"30 Tracks (Classic) With COM","console":"Switch 2","runners":["dommi16"]},{"date":"2027-01-23T08:50:00Z","estimate":"PT41M","setupTime":"PT4M","setupBlock":false,"setupBlockText":"","game":"캐슬바니아 도미너스 컬렉션 [Castlevania Dominus Collection]","category":"Dawn of Sorrow - Soma NMC All Bosses","console":"PC","runners":["흑현"]},{"date":"2027-01-23T09:35:00Z","estimate":"PT3H","setupTime":"PT4M","setupBlock":false,"setupBlockText":"","game":"콜 오브 듀티: 모던 워페어 [Call of Duty: Modern Warfare]","category":"Any% (recruit)","console":"PC","runners":["블제로"]},{"date":"2027-01-23T12:39:00Z","estimate":"PT40M","setupTime":"PT4M","setupBlock":false,"setupBlockText":"","game":"톰 클랜시의 레인보우 식스 [Tom Clancy's Rainbow Six]","category":"Recurit","console":"PC","runners":["악시니아"]},{"date":"2027-01-23T13:23:00Z","estimate":"PT2H","setupTime":"PT4M","setupBlock":false,"setupBlockText":"","game":"제로 ~붉은 나비~ 리메이크 [Fatal Frame II: Crimson Butterfly Remake]","category":"Any% PC Normal","console":"PC","runners":["sukimos"]},{"date":"2027-01-23T15:27:00Z","estimate":"PT3H20M","setupTime":"PT4M","setupBlock":false,"setupBlockText":"","game":"에이리언: 아이솔레이션 [Alien: Isolation]","category":"All-Missions, No Major Glitches","console":"PC","runners":["n16h75h1f76uy(야근맨)"]},{"date":"2027-01-23T18:51:00Z","estimate":"PT50M","setupTime":"PT4M","setupBlock":false,"setupBlockText":"","game":"야스케 시뮬레이터 [Yasuke Simulator]","category":"Any% (DLC)","console":"PC","runners":["lazylip"]},{"date":"2027-01-23T19:45:00Z","estimate":"PT30M","setupTime":"PT2M","setupBlock":false,"setupBlockText":"","game":"퍼니셔 [The Punisher]","category":"1CC","console":"PC","runners":["asdfspeedrun"]},{"date":"2027-01-23T20:17:00Z","estimate":"PT45M","setupTime":"PT4M","setupBlock":false,"setupBlockText":"","game":"삼국전기 2: 군웅쟁패 [Knights of Valour 2: Nine Dragons]","category":"1CC","console":"PC","runners":["asdfspeedrun"]},{"date":"2027-01-23T21:06:00Z","estimate":"PT33M","setupTime":"PT2M","setupBlock":false,"setupBlockText":"","game":"죠 & 맥 리턴즈 [Joe & Mac Returns]","category":"Beat The Game Normal","console":"PC","runners":["스컬맨"]},{"date":"2027-01-23T21:41:00Z","estimate":"PT25M","setupTime":"PT4M","setupBlock":false,"setupBlockText":"","game":"알렉스 키드 인 미라클 월드 [Alex Kidd in Miracle World]","category":"Beat the Game - No Glitches","console":"PC","runners":["스컬맨"]},{"date":"2027-01-23T22:10:00Z","estimate":"PT1H25M","setupTime":"PT4M","setupBlock":false,"setupBlockText":"","game":"미니 메트로 [Mini Metro]","category":"All Levels Tour (100 Passengers)","console":"PC","runners":["루카와"]},{"date":"2027-01-23T23:39:00Z","estimate":"PT1H","setupTime":"PT2M","setupBlock":false,"setupBlockText":"","game":"덴샤어택! [Denshattack!]","category":"Boss Rush","console":"PC","runners":["이카리"]},{"date":"2027-01-24T00:41:00Z","estimate":"PT35M","setupTime":"PT4M","setupBlock":false,"setupBlockText":"","game":"스타폭스 (2026) [Star Fox]","category":"Red Line Normal Solo","console":"Switch 2","runners":["이카리"]},{"date":"2027-01-24T01:20:00Z","estimate":"PT3H20M","setupTime":"PT4M","setupBlock":false,"setupBlockText":"","game":"크로노 트리거 [Chrono Trigger]","category":"Any% No LSS","console":"Super Famicom","runners":["무스타디오"]},{"date":"2027-01-24T04:44:00Z","estimate":"PT0S","setupTime":"PT15M","setupBlock":true,"setupBlockText":"엔딩","game":"","category":"","console":"","runners":[]}];
+/* ================ */
+
+/* 행사 시작 타이머 (메인과 같음) */
+(() => {
+  const start = +new Date(CONFIG.eventStart), end = +new Date(CONFIG.eventEnd);
+  const box = document.getElementById('timer'), label = document.getElementById('timerLabel'), value = document.getElementById('timerValue');
+  const pad = n => String(n).padStart(2, '0');
+  const hms = sec => `${pad(Math.floor(sec / 3600) % 24)}:${pad(Math.floor(sec / 60) % 60)}:${pad(sec % 60)}`;
+  function tick() {
+    const now = Date.now();
+    if (now < start) {
+      const sec = Math.ceil((start - now) / 1000);
+      value.innerHTML = `${Math.floor(sec / 86400)}<small>일</small>${hms(sec)}`;
+    } else if (now < end) {
+      const sec = Math.floor((now - start) / 1000);
+      label.textContent = 'LIVE ON';
+      value.textContent = `${pad(Math.floor(sec / 3600))}:${pad(Math.floor(sec / 60) % 60)}:${pad(sec % 60)}`;
+    } else {
+      box.style.visibility = 'hidden';   // 높이는 유지해서 Wix 임베드 높이가 바뀌지 않게
+    }
+  }
+  tick(); setInterval(tick, 1000);
+})();
+
+/* 일정표 */
+(() => {
+  const KST = 9 * 3600e3, WEEK = ['일', '월', '화', '수', '목', '금', '토'];
+  const pad = n => String(n).padStart(2, '0');
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const dur = iso => { const m = /PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(iso || '') || []; return ((+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0)) * 1000; };
+  const hmmss = ms => { const s = Math.round(ms / 1000); return `${Math.floor(s / 3600)}:${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}`; };
+  const kst = ms => new Date(ms + KST);   // getUTC*로 읽으면 한국시간
+  // "퍼즐 보블 [Puzzle Bobble]" -> 한글 이름, 원래 이름
+  const split = g => { const m = /^(.*\S)\s*\[([^\[\]]+)\]$/.exec(g); return m ? [m[1], m[2]] : [g, '']; };
+
+  // API 응답과 빌드 때 넣은 SNAPSHOT을 같은 모양으로
+  const norm = l => ({
+    start: +new Date(l.date),
+    len: dur(l.estimate) + dur(l.setupTime),
+    est: dur(l.estimate),
+    block: l.setupBlock ? l.setupBlockText : null,
+    game: l.game, category: l.category, console: l.console,
+    runners: (l.runners || []).map(r => typeof r === 'string' ? r : (r.profile && r.profile.displayName) || r.runnerName),
+  });
+
+  const box = document.getElementById('days');
+  let lines = [];
+
+  function render(raw) {
+    lines = raw.map(norm).sort((a, b) => a.start - b.start);
+    const days = [];
+    for (const l of lines) {
+      const d = kst(l.start), key = `${pad(d.getUTCMonth() + 1)}. ${pad(d.getUTCDate())} (${WEEK[d.getUTCDay()]})`;
+      if (!days.length || days[days.length - 1].key !== key) days.push({key, lines: []});
+      days[days.length - 1].lines.push(l);
+    }
+    let i = 0;
+    box.innerHTML = days.map((day, n) => `
+      <div class="girder ${n % 2 ? 'r' : 'l'}"></div>
+      <section class="day">
+        <h2>${day.key}</h2>
+        <div class="row head"><div>시간</div><div>게임</div><div>카테고리</div><div>러너</div><div class="est">예상 시간</div></div>
+        ${day.lines.map(l => {
+          const d = kst(l.start), time = `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
+          const attr = `data-i="${i++}"`;
+          if (l.block !== null) return `<div class="row block" ${attr}><div class="time">${time}<div class="live">LIVE ON</div></div><div class="game">${esc(l.block)}</div></div>`;
+          const [ko, en] = split(l.game);
+          return `<div class="row" ${attr}>
+            <div class="time">${time}<div class="live">LIVE ON</div></div>
+            <div><div class="game">${esc(ko)}</div>${en ? `<div class="en">${esc(en)}</div>` : ''}</div>
+            <div class="cat">${esc(l.category)}<span class="con">${esc(l.console)}</span></div>
+            <div class="run">${l.runners.map(esc).join(', ')}</div>
+            <div class="est">${hmmss(l.est)}</div>
+          </div>`;
+        }).join('')}
+      </section>`).join('');
+    mark();
+  }
+
+  // 행사 중에는 지금 진행 중인 런을 노랑으로, 끝난 런은 흐리게
+  function mark() {
+    const now = Date.now();
+    box.querySelectorAll('.row[data-i]').forEach(el => {
+      const l = lines[el.dataset.i], next = lines[+el.dataset.i + 1];
+      const end = next ? next.start : l.start + l.len;
+      el.classList.toggle('now', now >= l.start && now < end);
+      el.classList.toggle('done', now >= end && now < +new Date(CONFIG.eventEnd));
+    });
+  }
+  setInterval(mark, 30e3);
+
+  if (SNAPSHOT) render(SNAPSHOT);
+  fetch(CONFIG.scheduleApi)
+    .then(r => r.ok ? r.json() : Promise.reject(r.status))
+    .then(d => { if (d.lines && d.lines.length) render(d.lines); })
+    .catch(e => console.warn('[SSM] Oengus 일정을 불러오지 못해 저장된 일정을 보여줌', e));
+})();
+
+/* 임베드 높이 맞춤 (메인과 같음): 내용이 Wix 임베드 높이보다 길어지면 이중 스크롤 대신 전체를 살짝 축소 */
+(() => {
+  const wrap = document.querySelector('.wrap');
+  const MIN_SCALE = 0.85;   // 이보다 더 줄여야 하면 임베드 높이 설정이 잘못된 것: 스크롤로 보여줌
+  function fit() {
+    const h = wrap.offsetHeight;
+    const s = window.innerHeight / h;
+    const ok = s >= MIN_SCALE;
+    wrap.style.transform = ok && s < 1 ? `scale(${s})` : '';
+    document.documentElement.style.overflowY = ok ? 'hidden' : 'auto';
+    document.body.style.overflowY = ok ? 'hidden' : 'auto';
+    if (!ok) console.warn(`[SSM] 임베드 높이가 부족함: 현재 ${window.innerHeight}px, 필요 ${h}px (너비 ${window.innerWidth}px)`);
+  }
+  window.addEventListener('resize', fit);
+  window.addEventListener('load', fit);
+  if (document.fonts) document.fonts.ready.then(fit);
+  new ResizeObserver(fit).observe(wrap);
+  fit();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>일정표 | SUPER SPEEDRUN</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css">
+<style>
+  :root{
+    --bg:#000; --ink:#f2f2ee; --sub:#d2d2cc; --dim:#8b8b86; --line:#2a2a2a;
+    --y:#ffef00; --r:#eb3728; --b:#0087c9;
+    --girder:#b8384a;
+    --h:'Galmuri11',monospace;
+    --t:'Galmuri14','Galmuri11',monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  /* Wix 임베드 안에서는 스크롤바를 만들지 않음. 내용이 임베드보다 길면 아래 fit()이 축소해서 맞춤 */
+  html,body{overflow:hidden}
+  body{background:var(--bg);color:var(--ink);font-family:var(--t);font-size:15px;line-height:1.85;overflow-x:hidden}
+  a{color:inherit;text-decoration:none}
+  img{display:block;max-width:100%}
+  /* 데스크톱은 너비 고정: 브라우저 폭이 달라져도 높이가 같아서 Wix 임베드 안에 스크롤이 안 생김 */
+  .wrap{width:920px;margin:0 auto;transform-origin:50% 0}
+  @media (max-width:960px){.wrap{width:90%}}
+
+  /* 머리: 메인 히어로를 줄인 것 */
+  .hero{position:relative;text-align:center;padding:64px 0 80px}
+  .hero .logo-wrap{position:relative;width:min(460px,88%);margin:0 auto}
+  /* 엠블럼 꼭지(이미지 너비의 63.7% 지점)를 가운데 축에 맞춤 */
+  .hero .emblem{position:absolute;left:50%;top:50%;width:116%;max-width:none;transform:translate(-63.7%,-50%);pointer-events:none}
+  .hero .logo{position:relative;width:100%}
+  .date{position:relative;margin-top:40px;font-family:var(--h);font-weight:700;font-size:48px;line-height:1;
+    text-shadow:3px 0 0 var(--r),6px 0 0 var(--b)}
+  .date span{display:inline-block;margin:0 .22em}
+  .timer{position:relative;margin-top:36px;font-family:var(--h);font-weight:700}
+  .timer .l{font-size:12px;color:var(--dim);line-height:1.4}
+  .timer .t{margin-top:8px;font-size:36px;line-height:1;color:var(--y);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .timer .t small{font-size:18px;margin:0 .35em 0 .1em}
+
+  /* 점선 발판 */
+  .girder{position:relative;height:16px;
+    background:
+      repeating-linear-gradient(90deg,var(--girder) 0 9px,transparent 9px 15px) 0 0/100% 5px no-repeat,
+      repeating-linear-gradient(90deg,var(--girder) 0 9px,transparent 9px 15px) 7px 11px/100% 5px no-repeat}
+  .girder.l{transform:rotate(-.35deg);margin-right:7%}
+  .girder.r{transform:rotate(.35deg);margin-left:7%}
+
+  /* 날짜별 묶음 */
+  .day{padding:72px 0 64px}
+  .day h2{font-family:var(--h);font-weight:700;font-size:24px;line-height:1.4;margin-bottom:24px;font-variant-numeric:tabular-nums}
+  /* 포스터의 ✚ 표시 */
+  .day h2::before{content:"";display:inline-block;width:15px;height:15px;margin-right:12px;vertical-align:-1px;
+    background:linear-gradient(var(--ink),var(--ink)) center/5px 100% no-repeat,linear-gradient(var(--ink),var(--ink)) center/100% 5px no-repeat}
+
+  /* 일정 줄 */
+  .row{position:relative;display:grid;grid-template-columns:64px 1fr 230px 130px 64px;gap:20px;align-items:start;
+    padding:16px 0;border-top:1px dashed var(--line);font-family:var(--h);font-size:12px;line-height:1.6}
+  .row>div{min-width:0;overflow-wrap:anywhere}
+  .row.head{padding:0 0 10px;border-top:0;color:var(--dim)}
+  .row.head .est{color:var(--dim)}
+  .row .time{font-weight:700;font-size:18px;line-height:1.3;font-variant-numeric:tabular-nums}
+  .row .game{font-weight:700;font-size:18px;line-height:1.3;word-break:keep-all}
+  .row .en{margin-top:4px;color:var(--dim);font-size:12px;line-height:1.5}
+  .row .cat{color:var(--sub)}
+  .row .con{color:var(--dim)}
+  .row .run{font-weight:700;color:var(--ink);word-break:break-all}
+  .row .est{text-align:right;color:var(--sub);font-variant-numeric:tabular-nums}
+  /* 오프닝, 엔딩 */
+  .row.block .game{grid-column:2/-1}
+  /* 지금 진행 중인 런 */
+  .row.now .time,.row.now .game{color:var(--y)}
+  .row.now::before{content:"";position:absolute;left:-20px;top:16px;width:5px;height:23px;background:var(--y)}
+  .row .time{position:relative}
+  /* 줄 높이가 바뀌지 않게 시간 아래 빈 칸에 띄움 */
+  .row .live{display:none;position:absolute;left:0;top:100%;margin-top:6px;font-size:12px;line-height:1.5;color:var(--y);white-space:nowrap}
+  .row.now .live{display:block}
+  .row.done{opacity:.4}
+
+  @media (max-width:820px){
+    .hero{padding:48px 0 56px}
+    .date{font-size:36px}
+    .day{padding:56px 0 48px}
+    .row{grid-template-columns:52px 1fr auto;gap:4px 14px}
+    .row.head{display:none}
+    .row .time,.row .game{font-size:15px}
+    .row>div:nth-child(2),.row .cat{grid-column:2/-1}
+    .row .run{grid-column:2}
+    .row .cat .con::before{content:" · "}
+    .row.now::before{left:-10px;height:19px}
+  }
+  @media (max-width:420px){.date{font-size:24px}}
+  @media (min-width:821px){
+    .row .cat .con{display:block}
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <section class="hero">
+    <div class="logo-wrap">
+      <img class="emblem" src="assets/emblem.svg" alt="">
+      <img class="logo" src="assets/logo.svg" alt="SUPER SPEEDRUN MARATHON 2027">
+    </div>
+    <div class="date">2027. 01. 21<span>-</span>24</div>
+    <div class="timer" id="timer">
+      <div class="l" id="timerLabel">행사 시작까지 남은 시간</div>
+      <div class="t" id="timerValue">&nbsp;</div>
+    </div>
+  </section>
+
+  <div id="days"></div>
+  <div class="girder r"></div>
+  <div style="height:72px"></div>
+</div>
+
+
+<script>
+/* ===== 설정 ===== */
+const CONFIG = {
+  // Oengus 일정표 API. 페이지를 열 때마다 여기서 최신 일정을 불러온다
+  scheduleApi: 'https://oengus.io/api/v2/marathons/SSM2027/schedules/for-slug/schedule',
+  // 행사 시작 (한국시간). 시작 후에는 스피드런 타이머처럼 경과 시간을 표시하고, 종료 시각이 지나면 숨김
+  eventStart: '2027-01-21T10:30:00+09:00',
+  eventEnd:   '2027-01-25T00:00:00+09:00',
+};
+/* build.py가 빌드할 때 Oengus 일정을 여기에 넣는다. API를 못 불러올 때 이 일정을 보여준다 */
+const SNAPSHOT = null; /*SNAPSHOT*/
+/* ================ */
+
+/* 행사 시작 타이머 (메인과 같음) */
+(() => {
+  const start = +new Date(CONFIG.eventStart), end = +new Date(CONFIG.eventEnd);
+  const box = document.getElementById('timer'), label = document.getElementById('timerLabel'), value = document.getElementById('timerValue');
+  const pad = n => String(n).padStart(2, '0');
+  const hms = sec => `${pad(Math.floor(sec / 3600) % 24)}:${pad(Math.floor(sec / 60) % 60)}:${pad(sec % 60)}`;
+  function tick() {
+    const now = Date.now();
+    if (now < start) {
+      const sec = Math.ceil((start - now) / 1000);
+      value.innerHTML = `${Math.floor(sec / 86400)}<small>일</small>${hms(sec)}`;
+    } else if (now < end) {
+      const sec = Math.floor((now - start) / 1000);
+      label.textContent = 'LIVE ON';
+      value.textContent = `${pad(Math.floor(sec / 3600))}:${pad(Math.floor(sec / 60) % 60)}:${pad(sec % 60)}`;
+    } else {
+      box.style.visibility = 'hidden';   // 높이는 유지해서 Wix 임베드 높이가 바뀌지 않게
+    }
+  }
+  tick(); setInterval(tick, 1000);
+})();
+
+/* 일정표 */
+(() => {
+  const KST = 9 * 3600e3, WEEK = ['일', '월', '화', '수', '목', '금', '토'];
+  const pad = n => String(n).padStart(2, '0');
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const dur = iso => { const m = /PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(iso || '') || []; return ((+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0)) * 1000; };
+  const hmmss = ms => { const s = Math.round(ms / 1000); return `${Math.floor(s / 3600)}:${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}`; };
+  const kst = ms => new Date(ms + KST);   // getUTC*로 읽으면 한국시간
+  // "퍼즐 보블 [Puzzle Bobble]" -> 한글 이름, 원래 이름
+  const split = g => { const m = /^(.*\S)\s*\[([^\[\]]+)\]$/.exec(g); return m ? [m[1], m[2]] : [g, '']; };
+
+  // API 응답과 빌드 때 넣은 SNAPSHOT을 같은 모양으로
+  const norm = l => ({
+    start: +new Date(l.date),
+    len: dur(l.estimate) + dur(l.setupTime),
+    est: dur(l.estimate),
+    block: l.setupBlock ? l.setupBlockText : null,
+    game: l.game, category: l.category, console: l.console,
+    runners: (l.runners || []).map(r => typeof r === 'string' ? r : (r.profile && r.profile.displayName) || r.runnerName),
+  });
+
+  const box = document.getElementById('days');
+  let lines = [];
+
+  function render(raw) {
+    lines = raw.map(norm).sort((a, b) => a.start - b.start);
+    const days = [];
+    for (const l of lines) {
+      const d = kst(l.start), key = `${pad(d.getUTCMonth() + 1)}. ${pad(d.getUTCDate())} (${WEEK[d.getUTCDay()]})`;
+      if (!days.length || days[days.length - 1].key !== key) days.push({key, lines: []});
+      days[days.length - 1].lines.push(l);
+    }
+    let i = 0;
+    box.innerHTML = days.map((day, n) => `
+      <div class="girder ${n % 2 ? 'r' : 'l'}"></div>
+      <section class="day">
+        <h2>${day.key}</h2>
+        <div class="row head"><div>시간</div><div>게임</div><div>카테고리</div><div>러너</div><div class="est">예상 시간</div></div>
+        ${day.lines.map(l => {
+          const d = kst(l.start), time = `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
+          const attr = `data-i="${i++}"`;
+          if (l.block !== null) return `<div class="row block" ${attr}><div class="time">${time}<div class="live">LIVE ON</div></div><div class="game">${esc(l.block)}</div></div>`;
+          const [ko, en] = split(l.game);
+          return `<div class="row" ${attr}>
+            <div class="time">${time}<div class="live">LIVE ON</div></div>
+            <div><div class="game">${esc(ko)}</div>${en ? `<div class="en">${esc(en)}</div>` : ''}</div>
+            <div class="cat">${esc(l.category)}<span class="con">${esc(l.console)}</span></div>
+            <div class="run">${l.runners.map(esc).join(', ')}</div>
+            <div class="est">${hmmss(l.est)}</div>
+          </div>`;
+        }).join('')}
+      </section>`).join('');
+    mark();
+  }
+
+  // 행사 중에는 지금 진행 중인 런을 노랑으로, 끝난 런은 흐리게
+  function mark() {
+    const now = Date.now();
+    box.querySelectorAll('.row[data-i]').forEach(el => {
+      const l = lines[el.dataset.i], next = lines[+el.dataset.i + 1];
+      const end = next ? next.start : l.start + l.len;
+      el.classList.toggle('now', now >= l.start && now < end);
+      el.classList.toggle('done', now >= end && now < +new Date(CONFIG.eventEnd));
+    });
+  }
+  setInterval(mark, 30e3);
+
+  if (SNAPSHOT) render(SNAPSHOT);
+  fetch(CONFIG.scheduleApi)
+    .then(r => r.ok ? r.json() : Promise.reject(r.status))
+    .then(d => { if (d.lines && d.lines.length) render(d.lines); })
+    .catch(e => console.warn('[SSM] Oengus 일정을 불러오지 못해 저장된 일정을 보여줌', e));
+})();
+
+/* 임베드 높이 맞춤 (메인과 같음): 내용이 Wix 임베드 높이보다 길어지면 이중 스크롤 대신 전체를 살짝 축소 */
+(() => {
+  const wrap = document.querySelector('.wrap');
+  const MIN_SCALE = 0.85;   // 이보다 더 줄여야 하면 임베드 높이 설정이 잘못된 것: 스크롤로 보여줌
+  function fit() {
+    const h = wrap.offsetHeight;
+    const s = window.innerHeight / h;
+    const ok = s >= MIN_SCALE;
+    wrap.style.transform = ok && s < 1 ? `scale(${s})` : '';
+    document.documentElement.style.overflowY = ok ? 'hidden' : 'auto';
+    document.body.style.overflowY = ok ? 'hidden' : 'auto';
+    if (!ok) console.warn(`[SSM] 임베드 높이가 부족함: 현재 ${window.innerHeight}px, 필요 ${h}px (너비 ${window.innerWidth}px)`);
+  }
+  window.addEventListener('resize', fit);
+  window.addEventListener('load', fit);
+  if (document.fonts) document.fonts.ready.then(fit);
+  new ResizeObserver(fit).observe(wrap);
+  fit();
+})();
+</script>
+</body>
+</html>
