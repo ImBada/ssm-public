@@ -124,6 +124,10 @@ const CONFIG = {
   // 행사 시작 (한국시간). 시작 후에는 스피드런 타이머처럼 경과 시간을 표시하고, 종료 시각이 지나면 숨김
   eventStart: '2027-01-21T10:30:00+09:00',
   eventEnd:   '2027-01-25T00:00:00+09:00',
+  // Oengus 게임 이름을 페이지에서만 바꿔 보여줄 때: 'Oengus 게임 이름': ['한글 이름', '원래 이름']
+  gameNames: {
+    '콜 오브 듀티: 모던 워페어 [Call of Duty: Modern Warfare]': ['콜 오브 듀티: 모던 워페어 사', 'Call of Duty: Modern Warfare 4'],
+  },
 };
 /* build.py가 빌드할 때 Oengus 일정을 여기에 넣는다. API를 못 불러올 때 이 일정을 보여준다 */
 const SNAPSHOT = null; /*SNAPSHOT*/
@@ -193,7 +197,7 @@ const SNAPSHOT = null; /*SNAPSHOT*/
           const d = kst(l.start), time = `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
           const attr = `data-i="${i++}"`;
           if (l.block !== null) return `<div class="row block" ${attr}><div class="time">${time}<div class="live">LIVE ON</div></div><div class="game">${esc(l.block)}</div></div>`;
-          const [ko, en] = split(l.game);
+          const [ko, en] = CONFIG.gameNames[l.game] || split(l.game);
           return `<div class="row" ${attr}>
             <div class="time">${time}<div class="live">LIVE ON</div></div>
             <div><div class="game">${esc(ko)}</div>${en ? `<div class="en">${esc(en)}</div>` : ''}</div>
