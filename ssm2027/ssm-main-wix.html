@@ -85,7 +85,8 @@
   /* 크레딧: 포스터 하단 구조 */
   .credits{position:relative;padding:110px 0 30px}
   .tier{position:relative;display:flex;justify-content:space-between;align-items:flex-end;gap:40px;padding:0 6% 22px;min-height:120px}
-  .tier.center{justify-content:center}
+  /* 후원 로고가 커서 위 발판에 붙어 보이지 않게 위 여백을 줌 */
+  .tier.center{justify-content:center;padding-top:44px}
   .girder{position:relative;height:16px;margin:0 2%;
     background:
       repeating-linear-gradient(90deg,var(--girder) 0 9px,transparent 9px 15px) 0 0/100% 5px no-repeat,
