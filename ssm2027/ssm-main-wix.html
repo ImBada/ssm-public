@@ -49,15 +49,14 @@
   /* 버튼 2줄: 로고와 같은 너비의 3칸에 맞춰 위아래 칸을 정렬 */
   .btns{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:min(620px,100%);margin:44px auto 0}
   .btns+.btns{margin-top:12px}
-  .btns.apply{grid-template-columns:1fr 1fr}
   .watch{display:inline-block;font-family:var(--h);font-weight:700;font-size:12px;color:#000;background:var(--y);padding:14px 4px;border:2px solid var(--y);white-space:nowrap}
   .watch:hover{background:#fff;border-color:#fff}
   .watch,.total .btn{clip-path:polygon(0 4px,4px 4px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px))}
   .watch.big{font-size:24px;line-height:1.2;padding:20px 4px}
   .watch.sub{background:transparent;color:var(--ink);border-color:var(--ink)}
   .watch.sub:hover{background:var(--ink);color:#000}
-  /* 일정표: 신청 버튼과 구분되게 한 줄 전체를 쓰는 노랑 테두리 버튼 */
-  .btns.schedule{grid-template-columns:1fr}
+  /* 일정표 확인(노랑 테두리) + 스태프 신청(노랑 배경) 한 줄 */
+  .btns.main{grid-template-columns:1fr 1fr}
   .watch.line{background:transparent;color:var(--y);border-color:var(--y)}
   .watch.line:hover{background:var(--y);border-color:var(--y);color:#000}
 
@@ -108,14 +107,18 @@
   .item{display:flex;gap:22px;align-items:flex-start}
   .item .k{font-family:var(--h);font-weight:700;font-size:12px;line-height:1.3}
   .item .k small{display:block;font-size:12px;color:var(--dim);font-weight:400}
-  .item .v{font-family:var(--h);font-weight:700;font-size:clamp(22px,calc(2.6 * var(--u)),30px);line-height:1.15}
   .item .s{font-family:var(--h);font-size:12px;color:var(--dim);margin-top:8px;line-height:1.6}
-  .item a.v:hover{color:var(--y)}
+  /* 로고 여러 개를 한 줄로 */
+  .logos{display:flex;align-items:center;gap:24px}
   .logo-img{display:block;height:auto}
   .logo-img.atm{width:clamp(220px,calc(24 * var(--u)),300px)}
   .logo-img.chz{width:clamp(150px,calc(18 * var(--u)),220px)}
-  .logo-img.bada{width:clamp(150px,calc(16 * var(--u)),200px)}
-  .logo-img.maw{width:clamp(200px,calc(22 * var(--u)),260px)}
+  .logo-img.bada{width:clamp(150px,calc(13.3 * var(--u)),170px)}
+  .logo-img.maw{width:clamp(140px,calc(12.5 * var(--u)),160px)}
+  .logo-img.namul{width:clamp(88px,calc(8 * var(--u)),104px)}
+  .logo-img.mini{width:clamp(54px,calc(5 * var(--u)),64px)}
+  .logo-img.dev{width:clamp(170px,calc(17 * var(--u)),210px)}
+  .logo-img.neon{width:clamp(150px,calc(15 * var(--u)),180px)}
   a:hover>.logo-img{opacity:.75}
 
 
@@ -135,11 +138,12 @@
     .hud{font-size:18px}
     .timer .t{font-size:36px}
     .timer .t small{font-size:18px}
-    .btns.apply{grid-template-columns:1fr}
+    .btns.main{grid-template-columns:1fr}
     .hero{padding-bottom:80px}
     .block{grid-template-columns:1fr;gap:24px;padding:64px 0}
     .credits{padding-top:64px}
     .tier,.tier.center{flex-direction:column;align-items:flex-start;gap:28px;padding:0 0 26px}
+    .logos{flex-wrap:wrap;gap:20px}
     .ladder{display:none}
     .girder{margin:0 0 30px!important;transform:none!important}
     .girder.rail{margin:0!important}
@@ -167,20 +171,17 @@
 
   <section class="hero">
     <div class="logo-wrap">
-      <img class="emblem" src="https://cdn.jsdelivr.net/gh/ImBada/ssm-public@f13dfb2ce280b39b004221fc16565ca43077be24/ssm2027/assets/emblem.svg" alt="">
-      <img class="logo" src="https://cdn.jsdelivr.net/gh/ImBada/ssm-public@f13dfb2ce280b39b004221fc16565ca43077be24/ssm2027/assets/logo.svg" alt="SUPER SPEEDRUN MARATHON 2027">
+      <img class="emblem" src="https://cdn.jsdelivr.net/gh/ImBada/ssm-public@6f9d08e69f95f8449c54a3c06185cbf2e24cf3d0/ssm2027/assets/emblem.svg" alt="">
+      <img class="logo" src="https://cdn.jsdelivr.net/gh/ImBada/ssm-public@6f9d08e69f95f8449c54a3c06185cbf2e24cf3d0/ssm2027/assets/logo.svg" alt="SUPER SPEEDRUN MARATHON 2027">
     </div>
-    <img class="ko" src="https://cdn.jsdelivr.net/gh/ImBada/ssm-public@f13dfb2ce280b39b004221fc16565ca43077be24/ssm2027/assets/title-ko.svg" alt="슈퍼 스피드런 마라톤 2027">
+    <img class="ko" src="https://cdn.jsdelivr.net/gh/ImBada/ssm-public@6f9d08e69f95f8449c54a3c06185cbf2e24cf3d0/ssm2027/assets/title-ko.svg" alt="슈퍼 스피드런 마라톤 2027">
     <div class="date">2027. 01. 21<span>-</span>24</div>
     <div class="timer" id="timer">
       <div class="l" id="timerLabel">행사 시작까지 남은 시간</div>
       <div class="t" id="timerValue">&nbsp;</div>
     </div>
-    <div class="btns schedule">
+    <div class="btns main">
       <a class="watch big line" data-href="scheduleUrl" target="_blank" rel="noopener">일정표 확인</a>
-    </div>
-    <div class="btns apply">
-      <a class="watch big" data-href="commentatorUrl" target="_blank" rel="noopener">해설자 신청</a>
       <a class="watch big" data-href="staffUrl" target="_blank" rel="noopener">스태프 신청</a>
     </div>
     <div class="btns links">
@@ -214,34 +215,41 @@
     <div class="tier">
       <div class="item">
         <div class="k">장소<small>Venue</small></div>
-        <div><img class="logo-img atm" src="https://cdn.jsdelivr.net/gh/ImBada/ssm-public@f13dfb2ce280b39b004221fc16565ca43077be24/ssm2027/assets/allthatmind.svg" alt="All That Mind 복합문화공간 올댓마인드"><div class="s">서울특별시 영등포구 문래동6가 문래로 55</div></div>
+        <div><img class="logo-img atm" src="https://cdn.jsdelivr.net/gh/ImBada/ssm-public@6f9d08e69f95f8449c54a3c06185cbf2e24cf3d0/ssm2027/assets/allthatmind.svg" alt="All That Mind 복합문화공간 올댓마인드"><div class="s">서울특별시 영등포구 문래동6가 문래로 55</div></div>
       </div>
       <div class="item">
         <div class="k">방송<small>Live on</small></div>
-        <div><a data-href="liveUrl" target="_blank" rel="noopener"><img class="logo-img chz" src="https://cdn.jsdelivr.net/gh/ImBada/ssm-public@f13dfb2ce280b39b004221fc16565ca43077be24/ssm2027/assets/chzzk.svg" alt="치지직"></a></div>
+        <div><a data-href="liveUrl" target="_blank" rel="noopener"><img class="logo-img chz" src="https://cdn.jsdelivr.net/gh/ImBada/ssm-public@6f9d08e69f95f8449c54a3c06185cbf2e24cf3d0/ssm2027/assets/chzzk.svg" alt="치지직"></a></div>
       </div>
     </div>
     <div class="girder a"></div>
 
     <div class="tier center">
-      <span class="ladder" style="left:22%"></span>
+      <span class="ladder" style="left:12%"></span>
       <div class="item">
-        <div class="k">협력<small>Partner</small></div>
-        <div><img class="logo-img maw" src="https://cdn.jsdelivr.net/gh/ImBada/ssm-public@f13dfb2ce280b39b004221fc16565ca43077be24/ssm2027/assets/maw.png" alt="Make-A-Wish KOREA"></div>
+        <div class="k">후원<small>Sponsors</small></div>
+        <div class="logos">
+          <img class="logo-img dev" src="https://cdn.jsdelivr.net/gh/ImBada/ssm-public@6f9d08e69f95f8449c54a3c06185cbf2e24cf3d0/ssm2027/assets/devolver.svg" alt="Devolver Digital">
+          <img class="logo-img neon" src="https://cdn.jsdelivr.net/gh/ImBada/ssm-public@6f9d08e69f95f8449c54a3c06185cbf2e24cf3d0/ssm2027/assets/neonnoroshi.svg" alt="NEON NOROSHI">
+        </div>
       </div>
-      <span class="ladder" style="right:18%"></span>
+      <span class="ladder" style="right:10%"></span>
     </div>
     <div class="girder b"></div>
 
     <div class="tier">
-      <span class="ladder" style="left:47%"></span>
+      <span class="ladder" style="left:57%"></span>
       <div class="item">
-        <div class="k">후원<small>Sponsors</small></div>
-        <div><div class="v">Coming Soon</div></div>
+        <div class="k">협력<small>Partners</small></div>
+        <div class="logos">
+          <img class="logo-img maw" src="https://cdn.jsdelivr.net/gh/ImBada/ssm-public@6f9d08e69f95f8449c54a3c06185cbf2e24cf3d0/ssm2027/assets/maw.png" alt="Make-A-Wish KOREA">
+          <img class="logo-img namul" src="https://cdn.jsdelivr.net/gh/ImBada/ssm-public@6f9d08e69f95f8449c54a3c06185cbf2e24cf3d0/ssm2027/assets/namulgongbang.svg" alt="나물공방">
+          <img class="logo-img mini" src="https://cdn.jsdelivr.net/gh/ImBada/ssm-public@6f9d08e69f95f8449c54a3c06185cbf2e24cf3d0/ssm2027/assets/minimap.svg" alt="minimap">
+        </div>
       </div>
       <div class="item">
         <div class="k">제작<small>Production</small></div>
-        <div><a data-href="badaUrl" target="_blank" rel="noopener"><img class="logo-img bada" src="https://cdn.jsdelivr.net/gh/ImBada/ssm-public@f13dfb2ce280b39b004221fc16565ca43077be24/ssm2027/assets/bada.png" alt="BADA GAMES"></a></div>
+        <div><a data-href="badaUrl" target="_blank" rel="noopener"><img class="logo-img bada" src="https://cdn.jsdelivr.net/gh/ImBada/ssm-public@6f9d08e69f95f8449c54a3c06185cbf2e24cf3d0/ssm2027/assets/bada.png" alt="BADA GAMES"></a></div>
       </div>
     </div>
     <div class="girder c"></div>
@@ -303,7 +311,6 @@ const CONFIG = {
   discordUrl: 'https://discord.com/invite/CBzbavdev3',
   badaUrl:    'https://badagames.net/',
   scheduleUrl: 'https://ong.run/SSM2027/schedule',
-  commentatorUrl: 'https://forms.gle/4rzpVjPabkUhGoxj6',
   staffUrl:   'https://forms.gle/yWgm5tJXvMsVcpuL6',
   // 행사 시작 (한국시간). 시작 후에는 스피드런 타이머처럼 경과 시간을 표시하고, 종료 시각이 지나면 숨김
   eventStart: '2027-01-21T10:30:00+09:00',
